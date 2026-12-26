@@ -21,7 +21,7 @@ internal sealed class Updates {
     readonly Action<string> notify;
     Package ready;
     bool busy;
-    internal string Status="자동 업데이트 확인 중…";
+    internal string Status="checking";
     internal Updates(Action<string> report){notify=report;}
 
     public sealed class Release {
@@ -118,14 +118,14 @@ internal sealed class Updates {
     internal async void Refresh(){
         if(busy||ready!=null)return;
         if(!String.Equals(Application.ExecutablePath,Installed,StringComparison.OrdinalIgnoreCase)){
-            Report("설치한 앱에서 자동 업데이트를 사용할 수 있습니다.");return;
+            Report("unavailable");return;
         }
         busy=true;
-        Report("자동 업데이트 확인 중…");
+        Report("checking");
         try{
             ready=await Task.Run(()=>Check(Current,Download));
-            Report(ready==null?"최신 베타 버전입니다.":ready.Number+" 베타 준비 완료 · 앱을 닫으면 설치됩니다.");
-        }catch{Report("업데이트를 확인하지 못했습니다. 다음 실행 때 다시 확인합니다.");}
+            Report(ready==null?"current":"ready:"+ready.Number);
+        }catch{Report("failed");}
         finally{busy=false;}
     }
     internal static void Clean(){

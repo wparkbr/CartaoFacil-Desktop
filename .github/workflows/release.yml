@@ -7,7 +7,7 @@ on:
       tag:
         description: Existing release tag
         required: true
-        default: v2.4.0-beta
+        default: v2.4.1-beta
         type: string
 permissions:
   contents: write

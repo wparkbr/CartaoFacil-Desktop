@@ -25,19 +25,19 @@ static class Setup {
         link.TargetPath=exe;link.IconLocation=exe+",0";link.WorkingDirectory=root;
         link.Arguments=preview?"--preview":"";
         link.Description=Name+" "+Build.Version;link.Save();
-        if(!File.Exists(file))throw new IOException("바로가기를 만들지 못했습니다.");
+        if(!File.Exists(file))throw new IOException(Ui.T("바로가기를 만들지 못했습니다.","Não foi possível criar o atalho."));
     }
     static readonly string previewLink=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"CartaoFacil Desktop Beta (Preview).lnk");
     static bool Ask(string msg){
         return MessageBox.Show(msg,Name,MessageBoxButtons.OKCancel,MessageBoxIcon.Information)==DialogResult.OK;
     }
     static void Install(bool test,bool automatic){
-        if(!automatic&&!test&&!Ask(Name+" "+Build.Version+"을 설치할까요?\n\n현재 사용자에게만 설치하고 바탕화면과 시작 메뉴에 바로가기를 만듭니다.\n정식판과 따로 설치됩니다. 새 베타 버전은 앱을 닫을 때 자동 설치합니다.\n\n"+root))return;
+        if(!automatic&&!test&&!Ask(Name+" "+Build.Version+Ui.T("을 설치할까요?\n\n현재 사용자에게만 설치하고 바탕화면과 시작 메뉴에 바로가기를 만듭니다.\n정식판과 따로 설치됩니다. 새 베타 버전은 앱을 닫을 때 자동 설치합니다.\n\n베타 테스트용 무료 사용만 허용합니다. 공식 링크 공유 가능 · 무단 재배포, 수정, 판매 금지."," — Instalar agora?\n\nA instalação vale apenas para seu usuário e cria atalhos na área de trabalho e no menu Iniciar. A versão beta fica separada da estável e recebe atualizações ao fechar o aplicativo.\n\nUso gratuito apenas para testes beta. Compartilhe os links oficiais. É proibido redistribuir, modificar ou vender sem autorização.")+"\n\n© 2026 ATOM SOLUTIONS\n"+root))return;
         Version installed;
         if(File.Exists(exe)&&Version.TryParse(FileVersionInfo.GetVersionInfo(exe).FileVersion,out installed)&&installed>new Version(Build.Version+".0"))
-            throw new Exception("더 최신 베타가 이미 설치되어 있습니다.");
+            throw new Exception(Ui.T("더 최신 베타가 이미 설치되어 있습니다.","Uma versão beta mais recente já está instalada."));
         if(Directory.Exists(root)&&Directory.EnumerateFileSystemEntries(root).Any()&&!File.Exists(remove))
-            throw new Exception("설치 위치에 다른 파일이 있습니다. "+root);
+            throw new Exception(Ui.T("설치 위치에 다른 파일이 있습니다. ","Há outros arquivos na pasta de instalação. ")+root);
         string stage=root+"-"+Guid.NewGuid().ToString("N");
         using(var zip=Payload())zip.ExtractToDirectory(stage);
         File.Copy(Application.ExecutablePath,Path.Combine(stage,"Uninstall.exe"));
@@ -49,6 +49,7 @@ static class Setup {
             Shortcut(previewLink,true);
             using(var key=Registry.CurrentUser.CreateSubKey(Key)){
                 key.SetValue("DisplayName",Name);
+                key.SetValue("Publisher","ATOM SOLUTIONS");
                 key.SetValue("DisplayIcon",exe);
                 key.SetValue("InstallLocation",root);
                 key.SetValue("UninstallString","\""+remove+"\" /remove");
@@ -85,7 +86,7 @@ static class Setup {
         }
     }
     static void Uninstall(){
-        if(!Ask("CartãoFácil Desktop Beta와 바로가기를 제거할까요?\n\n베타의 명단과 설정은 PC에 남습니다. 먼저 앱에서 개인 데이터를 지울 수 있습니다."))return;
+        if(!Ask(Ui.T("CartãoFácil Desktop Beta와 바로가기를 제거할까요?\n\n베타의 명단과 설정은 PC에 남습니다. 먼저 앱에서 개인 데이터를 지울 수 있습니다.","Remover o CartãoFácil Desktop Beta e os atalhos?\n\nAs listas e configurações da versão beta ficarão no PC. Você pode apagar os dados pessoais no aplicativo antes de desinstalar.")))return;
         string copy=Path.Combine(Path.GetTempPath(),"CartaoFacil-"+Guid.NewGuid().ToString("N")+".exe");
         File.Copy(Application.ExecutablePath,copy);
         Process.Start(copy,"/finish");
@@ -117,7 +118,7 @@ static class Setup {
                             }finally{app.ReleaseMutex();}
                         }
                     }
-                    if(Process.GetProcessesByName("CartaoFacilBeta").Any())throw new Exception("CartãoFácil Desktop Beta를 닫은 뒤 다시 시도하세요.");
+                    if(Process.GetProcessesByName("CartaoFacilBeta").Any())throw new Exception(Ui.T("CartãoFácil Desktop Beta를 닫은 뒤 다시 시도하세요.","Feche o CartãoFácil Desktop Beta e tente novamente."));
                     if(args.Contains("/finish")){
                         if(!File.Exists(remove)||!File.ReadAllBytes(remove).SequenceEqual(File.ReadAllBytes(Application.ExecutablePath)))return 3;
                         foreach(var place in places)File.Delete(Link(place));

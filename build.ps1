@@ -18,6 +18,8 @@ try {
  $info="$build\Build.cs"
  @"
 [assembly:System.Reflection.AssemblyVersion("$version.0")]
+[assembly:System.Reflection.AssemblyCompany("ATOM SOLUTIONS")]
+[assembly:System.Reflection.AssemblyCopyright("© 2026 ATOM SOLUTIONS. All rights reserved.")]
 internal static class Build {
     internal const string Version="$version";
     internal const string Modulus="$([Convert]::ToBase64String($key.Modulus))";
@@ -41,7 +43,7 @@ internal static class Build {
  Copy-Item "$sdk\runtimes\win-x64\native\WebView2Loader.dll" $app
  Copy-Item "$sdk\LICENSE.txt","$sdk\NOTICE.txt" $app
  $options=@('/nologo','/platform:x64','/codepage:65001','/optimize+','/target:winexe',"/win32icon:$app\icon.ico")
- & "$fw\csc.exe" $options $refs "/out:$app\CartaoFacilBeta.exe" Desktop.cs Attachments.cs Updates.cs $info
+ & "$fw\csc.exe" $options $refs "/out:$app\CartaoFacilBeta.exe" Desktop.cs Attachments.cs Updates.cs Ui.cs $info
  if($LASTEXITCODE){throw 'Desktop build failed'}
  $dest="$build\app"
  if(Test-Path -LiteralPath $dest){Move-Item -LiteralPath $dest -Destination "$app.previous"}
@@ -53,7 +55,7 @@ internal static class Build {
   $payload="$build\Desktop.zip"
   if(Test-Path $payload){[IO.File]::Delete($payload)}
   [IO.Compression.ZipFile]::CreateFromDirectory($app,$payload)
-  & "$fw\csc.exe" $options "/r:$fw\System.IO.Compression.dll" "/r:$fw\System.IO.Compression.FileSystem.dll" "/r:$fw\Microsoft.CSharp.dll" "/resource:$payload,install.zip" "/out:$build\CartaoFacil-Setup-$version-beta.exe" Setup.cs $info
+  & "$fw\csc.exe" $options "/r:$fw\System.IO.Compression.dll" "/r:$fw\System.IO.Compression.FileSystem.dll" "/r:$fw\Microsoft.CSharp.dll" "/resource:$payload,install.zip" "/out:$build\CartaoFacil-Setup-$version-beta.exe" Setup.cs Ui.cs $info
   if($LASTEXITCODE){throw 'Installer build failed'}
   Get-FileHash "$build\CartaoFacil-Setup-$version-beta.exe"
  }

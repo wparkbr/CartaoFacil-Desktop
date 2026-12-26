@@ -1,8 +1,16 @@
-# CartãoFácil Desktop 2.4.0 Beta
+# CartãoFácil Desktop 2.4.1 Beta
 
-[**Windows 베타 설치 파일**](https://github.com/wparkbr/CartaoFacil-Desktop/releases/download/v2.4.0-beta/CartaoFacil-Setup-2.4.0-beta.exe) · [베타 릴리스와 검증 파일](https://github.com/wparkbr/CartaoFacil-Desktop/releases/tag/v2.4.0-beta) · [Português](#português)
+[**Windows 베타 설치 파일**](https://github.com/wparkbr/CartaoFacil-Desktop/releases/download/v2.4.1-beta/CartaoFacil-Setup-2.4.1-beta.exe) · [베타 릴리스와 검증 파일](https://github.com/wparkbr/CartaoFacil-Desktop/releases/tag/v2.4.1-beta) · [Português](#português)
 
 소규모 테스트용 Windows 앱입니다. 이름과 호칭을 넣은 문구를 준비하고 받는 사람별로 검토할 수 있습니다. **메신저 로그인, 연락처 자동 수집, 대화방 제어와 자동 전송 기능은 없습니다.** 메시지는 WhatsApp 또는 카카오톡에서 직접 전송합니다.
+
+**개발 및 저작권 © 2026 ATOM SOLUTIONS** · [베타 테스트 라이선스](LICENSE)
+
+테스트와 평가 용도로만 무료입니다. 공식 배포 링크는 공유할 수 있습니다. 무단 재배포, 수정, 판매는 금지합니다. 앱에서 **⋯ → 베타 테스트 라이선스**를 열어 조건을 확인하세요.
+
+## 화면 언어
+
+오른쪽 위에서 **한국어** 또는 **Português (BR)**를 선택합니다. 처음에는 브라우저 환경에서 제공하는 언어가 포르투갈어일 때 포르투갈어로 열리고 그 외에는 한국어로 열립니다. 선택은 이 PC에 저장됩니다. 화면 언어를 바꿔도 연락처별 메시지 언어, 선택 명단, 편집 중인 초안, 첨부 및 복사 상태는 유지됩니다. 문구 자체를 번역하지 않습니다.
 
 ## 처음 사용하기
 
@@ -44,9 +52,19 @@
 
 ## Português
 
-Aplicativo beta para Windows x64 com interface em coreano. Instale ao lado da versão estável. Experimente primeiro **CartaoFacil Desktop Beta (Preview)** com nomes fictícios. Não há login no mensageiro, leitura automática de contatos nem disparo de mensagens.
+Aplicativo beta para Windows x64 com interface em português do Brasil e coreano. Instale ao lado da versão estável. Experimente primeiro **CartaoFacil Desktop Beta (Preview)** com nomes fictícios. Não há login no mensageiro, leitura automática de contatos nem disparo de mensagens.
 
-Cole um nome por linha. Para WhatsApp, a segunda coluna opcional aceita KO ou PT. O KakaoTalk usa apenas coreano. Confira o idioma, o perfil, a conversa e o consentimento antes de copiar. Envie manualmente no próprio mensageiro. O histórico de 24 horas e a lista de recusas usam o nome por aplicativo. Apelidos diferentes podem não coincidir. A versão beta recebe apenas atualizações beta.
+No canto superior direito, escolha **Português (BR)** ou **한국어**. O app lembra a escolha. A troca não traduz o texto das mensagens nem altera o idioma de cada destinatário.
+
+![Lista em português](docs/whatsapp-pt.png)
+
+Em **Adicionar nomes**, cole um nome por linha. Para WhatsApp, a segunda coluna opcional aceita KO ou PT. O KakaoTalk usa apenas coreano. Confira o idioma, o perfil, a conversa e o consentimento antes de copiar. Envie manualmente no próprio mensageiro. O histórico de 24 horas e a lista de recusas usam o nome por aplicativo. Apelidos diferentes podem não coincidir. A versão beta recebe apenas atualizações beta.
+
+![Revisão individual em português](docs/personal-pt.png)
+
+**Desenvolvido por ATOM SOLUTIONS · © 2026 ATOM SOLUTIONS** · [Licença para testes beta](LICENSE)
+
+Uso gratuito apenas para testes e avaliação. Compartilhe os links oficiais. É proibido redistribuir, modificar ou vender sem autorização. Consulte **⋯ → Licença para testes beta**. O instalador não tem assinatura de editor do Windows (Authenticode). O app verifica a assinatura do manifesto e o hash de cada atualização beta antes de instalar ao sair.
 
 ## 개발 및 검증
 
@@ -55,7 +73,7 @@ Windows x64, PowerShell 7.4 이상, Node.js 22 이상과 테스트용 Chrome을 
 ```powershell
 npm ci --prefix tests --ignore-scripts
 .\build.ps1
-node --test --test-concurrency=1 tests/desktop.test.mjs tests/scroll.test.mjs tests/screenshots.mjs
+node --test --test-concurrency=1 tests/desktop.test.mjs tests/locale.test.mjs tests/scroll.test.mjs tests/screenshots.mjs
 .\tests\update.ps1
 ```
 

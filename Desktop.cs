@@ -19,6 +19,7 @@ sealed class Desktop : Form {
     bool picking;
     public class Request {
         public string id {get;set;}
+        public string lang {get;set;}
         public string action {get;set;}
         public string text {get;set;}
         public string[] keys {get;set;}
@@ -28,7 +29,7 @@ sealed class Desktop : Form {
 
     [STAThread] static void Main(string[] args){
         using(var mutex=new Mutex(false,@"Local\CartaoFacil.Desktop.Beta.v2")){
-            try{if(!mutex.WaitOne(0)){MessageBox.Show("CartãoFácil Beta가 열려 있습니다.");return;}}
+            try{if(!mutex.WaitOne(0)){MessageBox.Show(Ui.T("CartãoFácil Beta가 열려 있습니다.","O CartãoFácil Beta já está aberto."));return;}}
             catch(AbandonedMutexException){}
             try{
                 SetProcessDPIAware();
@@ -42,10 +43,10 @@ sealed class Desktop : Form {
     }
     Desktop(bool test){
         preview=test;
-        Text="CartãoFácil Desktop  "+Build.Version+" Beta"+(test?"  ·  미리보기 전용":"");
+        RefreshTitle("");
         updates=new Updates(message=>{
             if(IsDisposed||Disposing)return;
-            if(message.Contains("준비 완료"))Text+="  ·  "+message;
+            RefreshTitle(message);
             Post(new {update=message,version=Build.Version});
         });
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -58,6 +59,13 @@ sealed class Desktop : Form {
         Controls.Add(panel);
         panel.AllowExternalDrop=false;
         Shown+=Start;
+    }
+    void RefreshTitle(string status){
+        Text="CartãoFácil Desktop  "+Build.Version+" Beta"+(preview?Ui.T("  ·  미리보기 전용","  ·  Prévia"):"");
+        if(status.StartsWith("ready:",StringComparison.Ordinal)){
+            var version=status.Substring(6);
+            Text+="  ·  "+Ui.T(version+" 베타 준비 완료 · 앱을 닫으면 설치됩니다.","Beta "+version+" pronta. Feche o aplicativo para instalar.");
+        }
     }
     async void Start(object sender,EventArgs args){
         try{
@@ -85,7 +93,7 @@ sealed class Desktop : Form {
             Updates.Clean();
             updates.Refresh();
         }catch(Exception){
-            MessageBox.Show("Microsoft Edge WebView2 Runtime과 설치 파일을 확인하세요.",Text);
+            MessageBox.Show(Ui.T("Microsoft Edge WebView2 Runtime과 설치 파일을 확인하세요.","Verifique o Microsoft Edge WebView2 Runtime e o instalador."),Text);
             Close();
         }
     }
@@ -98,14 +106,19 @@ sealed class Desktop : Form {
         Request job=null;
         try{
             job=json.Deserialize<Request>(e.WebMessageAsJson);
-            if(job.action=="init"){Post(new {preview,update=updates.Status,version=Build.Version});return;}
+            if(job.action=="init"){
+                Ui.Portuguese=job.lang=="pt-BR";
+                RefreshTitle(updates.Status);
+                Post(new {preview,update=updates.Status,version=Build.Version});
+                return;
+            }
             if(job.action=="checkUpdate"){updates.Refresh();return;}
             Guid id;
             if(!Guid.TryParseExact(job.id,"D",out id))return;
             object data;
             switch(job.action){
                 case "pickFiles":
-                    if(picking)throw new Exception("파일 선택창이 열려 있습니다.");
+                    if(picking)throw new Exception(Ui.T("파일 선택창이 열려 있습니다.","A janela de seleção de arquivos já está aberta."));
                     picking=true;
                     try{
                         await Task.Yield();
@@ -114,18 +127,18 @@ sealed class Desktop : Form {
                     }finally{picking=false;}
                     break;
                 case "copyFiles":
-                    if(preview||picking)throw new Exception("지금은 복사할 수 없습니다.");
+                    if(preview||picking)throw new Exception(Ui.T("지금은 복사할 수 없습니다.","Não é possível copiar agora."));
                     data=files.Copy(job.keys);break;
                 case "copyText":
                     if(preview||picking||String.IsNullOrWhiteSpace(job.text)||job.text.Length>16000||job.text.IndexOf('\0')>=0)
-                        throw new Exception("문구를 확인하세요.");
+                        throw new Exception(Ui.T("문구를 확인하세요.","Verifique a mensagem."));
                     Clipboard.SetText(job.text);
                     data=new {copied=true};break;
-                default: throw new Exception("지원하지 않는 작업입니다.");
+                default: throw new Exception(Ui.T("지원하지 않는 작업입니다.","Ação não disponível."));
             }
             Post(new {id=job.id,result=data});
         }catch(Exception ex){
-            if(job!=null)Post(new {id=job.id,error=ex.GetType()==typeof(Exception)?ex.Message:"작업에 실패했습니다. 내용을 확인하세요."});
+            if(job!=null)Post(new {id=job.id,error=ex.GetType()==typeof(Exception)?ex.Message:Ui.T("작업에 실패했습니다. 내용을 확인하세요.","Não foi possível concluir a operação. Verifique os dados.")});
         }
     }
 }

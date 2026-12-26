@@ -16,7 +16,7 @@ static class UpdateTest {
         throw new Exception("Unexpected update accepted");
     }
     static void Main(string[] args){
-        var before=new Version("2.3.0");
+        var before=new Version("2.4.0");
         var current=new Version(Build.Version);
         if(args.Length==1&&args[0]=="--live"){
             var live=Updates.Check(before,Updates.Download);

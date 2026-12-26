@@ -77,3 +77,16 @@ main,#book>#list{scrollbar-width:auto;scrollbar-color:var(--mark) var(--bg)}
  #selectedNames span{background:white;border:1px solid var(--line);padding:6px 12px;border-radius:20px}
  #sideInner small{font-size:14px}
 }
+
+header{flex-wrap:wrap}
+#uiLocale{font-size:13px;font-weight:600;width:auto;padding:5px 8px;min-height:35px;margin-right:4px;color:var(--accent);background:var(--hover)}
+@media(max-width:590px){
+ header{padding-block:8px;gap:6px}
+ header .line:last-child{width:100%}
+ #uiLocale{flex:1}
+}
+:lang(pt-BR) #add,:lang(pt-BR) #activity{font-size:13px;padding-inline:8px}
+:lang(pt-BR) #bulk button{padding-inline:5px}
+.credits{text-align:center;border-top:1px solid var(--line);padding-top:12px}
+.terms summary{font-weight:600;color:var(--accent);cursor:pointer}
+.terms p{margin-top:12px;font-size:13px;white-space:pre-line}

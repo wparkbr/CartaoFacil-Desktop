@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 export const version=readFileSync(new URL('../VERSION',import.meta.url),'utf8').trim();
 export const ui=new URL('../out/Desktop-'+version+'/app/ui/',import.meta.url);
 export const home='https://beta.cartaofacil.invalid/';
-export async function fixture(t,{preview=false,width=1110,height=870}={}){
+export async function fixture(t,{preview=false,locale="ko-KR",width=1110,height=870}={}){
  const browser=await chromium.launch({channel:'chrome',headless:true});
- const page=await browser.newPage({viewport:{width,height},permissions:[]});
+ const page=await browser.newPage({locale,viewport:{width,height},permissions:[]});
  const errors=[],external=[],actions=[];
  t.after(async()=>{
   await browser.close();
@@ -34,7 +34,7 @@ export async function fixture(t,{preview=false,width=1110,height=870}={}){
     window.observeJob(job);
     const {id,action}=job;
     const reply=data=>queueMicrotask(()=>receive({data:{id,...data}}));
-    if(action==='init'||action==='checkUpdate')return reply({version,preview,update:'최신 베타 버전입니다.'});
+    if(action==='init'||action==='checkUpdate')return reply({version,preview,update:'current'});
     if(action==='pickFiles')return reply({result:{files:[{key:id,name:window.fileName||'example.pdf'}]}});
     if(!preview&&['copyFiles','copyText'].includes(action)){
      if(window.failNext)return reply({error:'busy'});
