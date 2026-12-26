@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,193 +7,125 @@ using System.Windows.Forms;
 using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-[assembly:System.Reflection.AssemblyProduct("CartãoFácil Desktop")]
+[assembly:System.Reflection.AssemblyProduct("CartãoFácil Desktop Beta")]
 
-sealed partial class Desktop : Form {
-    const string Home="https://desktop.cartaofacil.invalid/panel.html";
-    const string WhatsApp="https://web.whatsapp.com/";
-    readonly string root=AppDomain.CurrentDomain.BaseDirectory;
-    readonly WebView2 panel=new WebView2(), web=new WebView2();
+sealed class Desktop : Form {
+    const string Home="https://beta.cartaofacil.invalid/panel.html";
+    readonly WebView2 panel=new WebView2();
     readonly bool preview;
-    readonly JavaScriptSerializer json=new JavaScriptSerializer {MaxJsonLength=12000000};
-    bool showWeb=true;
-    string status="loading", active;
-    readonly Dictionary<string,string> functions=new Dictionary<string,string>();
+    readonly JavaScriptSerializer json=new JavaScriptSerializer();
     readonly Attachments files=new Attachments();
     readonly Updates updates;
-    #pragma warning disable 0649 // assigned by JavaScriptSerializer
+    bool picking;
     public class Request {
-        public string id,action,op,name,strip,text,ticket;
-        public bool self,visible;
-        public int position,count;
-        public object[] args;
-        public string[] keys;
+        public string id {get;set;}
+        public string action {get;set;}
+        public string text {get;set;}
+        public string[] keys {get;set;}
     }
-    public class Result {
-        public string id;
-        public object result,progress;
-    }
-    #pragma warning restore 0649
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool SetProcessDPIAware();
+
     [STAThread] static void Main(string[] args){
-        using(var mutex=new Mutex(false,@"Local\CartaoFacil.Desktop.v2")){
-            try{ if(!mutex.WaitOne(0)){MessageBox.Show("CartãoFácil Desktop이 이미 실행 중입니다.");return;} }
+        using(var mutex=new Mutex(false,@"Local\CartaoFacil.Desktop.Beta.v2")){
+            try{if(!mutex.WaitOne(0)){MessageBox.Show("CartãoFácil Beta가 열려 있습니다.");return;}}
             catch(AbandonedMutexException){}
-            Friends.SetProcessDPIAware();
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            var main=new Desktop(args.Contains("--preview"));
-            Application.Run(main);
-            main.updates.OnExit();
-            mutex.ReleaseMutex();
+            try{
+                SetProcessDPIAware();
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                var main=new Desktop(Array.IndexOf(args,"--preview")>=0);
+                Application.Run(main);
+                main.updates.OnExit();
+            }finally{mutex.ReleaseMutex();}
         }
     }
     Desktop(bool test){
         preview=test;
-        Text="CartãoFácil Desktop  "+Build.Version+(test?"    ·    미리보기 전용":"");
+        Text="CartãoFácil Desktop  "+Build.Version+" Beta"+(test?"  ·  미리보기 전용":"");
         updates=new Updates(message=>{
             if(IsDisposed||Disposing)return;
-            if(message.Contains("준비 완료"))Text+="    ·    "+message;
+            if(message.Contains("준비 완료"))Text+="  ·  "+message;
             Post(new {update=message,version=Build.Version});
         });
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(243,248,246);
         StartPosition=FormStartPosition.CenterScreen;
-        MinimumSize=new Size(820,570);
+        MinimumSize=new Size(400,490);
         var area=Screen.FromPoint(Cursor.Position).WorkingArea;
-        Size=new Size(Math.Min(1510,area.Width-24),Math.Min(960,area.Height-36));
-        Controls.Add(panel); Controls.Add(web);
-        panel.AllowExternalDrop=web.AllowExternalDrop=false;
-        Resize+=delegate {Arrange();};
+        Size=new Size(Math.Min(1160,area.Width-24),Math.Min(930,area.Height-36));
+        panel.Dock=DockStyle.Fill;
+        Controls.Add(panel);
+        panel.AllowExternalDrop=false;
         Shown+=Start;
-        FormClosing+=delegate {CancelKakao();};
-        Arrange();
-    }
-    void Arrange(){
-        if(WindowState==FormWindowState.Minimized)return;
-        int w=ClientSize.Width,h=ClientSize.Height;
-        int left=showWeb?Math.Max(360,Math.Min(472,w*34/100)):w;
-        panel.SetBounds(0,0,left,h);
-        web.Visible=showWeb;
-        if(!showWeb)return;
-        int available=w-left-1;
-        web.SetBounds(left+1,0,available,h);
-        if(web.CoreWebView2!=null)web.ZoomFactor=Math.Min(1.0,Math.Max(.45,available/1020.0));
-    }
-    async Task InitView(WebView2 view,string profile){
-        string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CartaoFacilDesktop",profile);
-        var env=await CoreWebView2Environment.CreateAsync(null,folder);
-        await view.EnsureCoreWebView2Async(env);
-        var core=view.CoreWebView2;
-        core.Settings.AreHostObjectsAllowed=false;
-        core.Settings.AreDevToolsEnabled=false;
-        core.Settings.AreDefaultContextMenusEnabled=false;
-        core.Settings.AreBrowserAcceleratorKeysEnabled=false;
-        core.Settings.IsZoomControlEnabled=false;
-        core.Settings.IsStatusBarEnabled=false;
-        core.NewWindowRequested+=(s,e)=>e.Handled=true;
-        core.DownloadStarting+=(s,e)=>e.Cancel=true;
-        core.PermissionRequested+=(s,e)=>e.State=CoreWebView2PermissionState.Deny;
-        core.NavigationStarting+=(s,e)=>{
-            if(view==panel?e.Uri!=Home:!e.Uri.StartsWith(WhatsApp,StringComparison.Ordinal))e.Cancel=true;
-            else if(view==web){EndWeb("wrong");status="loading";Notify();}
-        };
     }
     async void Start(object sender,EventArgs args){
         try{
-            await InitView(panel,"Panel");
-            await InitView(web,"WhatsApp");
-            var local=panel.CoreWebView2;
-            local.SetVirtualHostNameToFolderMapping(new Uri(Home).Host,Path.Combine(root,"ui"),CoreWebView2HostResourceAccessKind.Deny);
-            local.WebMessageReceived+=HandleRequest;
-            web.CoreWebView2.WebMessageReceived+=Remote;
-            foreach(var name in new[]{"directoryTask","visibleChats","sendOne"}){
-                if(preview&&name=="sendOne")continue;
-                functions[name]=File.ReadAllText(Path.Combine(root,"scripts",name+".js"));
-            }
-            Arrange();
-            local.Navigate(Home);
-            web.CoreWebView2.Navigate(WhatsApp);
-            var updater=new System.Windows.Forms.Timer {Interval=6*60*60*1000};
-            updater.Tick+=delegate{updates.Refresh();};
-            FormClosed+=delegate{updater.Dispose();};
-            updater.Start();
+            string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CartaoFacilDesktopBeta","Panel");
+            var env=await CoreWebView2Environment.CreateAsync(null,folder);
+            await panel.EnsureCoreWebView2Async(env);
+            var core=panel.CoreWebView2;
+            core.Settings.AreHostObjectsAllowed=false;
+            core.Settings.AreDevToolsEnabled=false;
+            core.Settings.AreDefaultContextMenusEnabled=false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled=false;
+            core.Settings.IsZoomControlEnabled=false;
+            core.Settings.IsStatusBarEnabled=false;
+            core.NewWindowRequested+=(s,e)=>e.Handled=true;
+            core.DownloadStarting+=(s,e)=>e.Cancel=true;
+            core.PermissionRequested+=(s,e)=>e.State=CoreWebView2PermissionState.Deny;
+            core.NavigationStarting+=(s,e)=>{if(e.Uri!=Home)e.Cancel=true;};
+            core.SetVirtualHostNameToFolderMapping(new Uri(Home).Host,Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ui"),CoreWebView2HostResourceAccessKind.Deny);
+            core.WebMessageReceived+=HandleRequest;
+            core.Navigate(Home);
+            var timer=new System.Windows.Forms.Timer {Interval=6*60*60*1000};
+            timer.Tick+=delegate{updates.Refresh();};
+            FormClosed+=delegate{timer.Dispose();};
+            timer.Start();
             Updates.Clean();
             updates.Refresh();
-            var timer=new System.Windows.Forms.Timer {Interval=1500};
-            timer.Tick+=async (s,e)=>{
-                if(IsDisposed||!showWeb)return;
-                try{
-                    string next=await web.CoreWebView2.ExecuteScriptAsync(
-                        "location.origin!=='https://web.whatsapp.com'?'offline':document.querySelector('#pane-side,[data-testid=new_chat_contact_picker_contents],#side')?'ready':document.querySelector('canvas,[data-ref]')?'login':'waiting'");
-                    var value=json.Deserialize<string>(next)??"offline";
-                    if(status!=value){status=value;Notify();}
-                }catch{}
-            };
-            FormClosed+=delegate{timer.Dispose();};timer.Start();
-        }catch(Exception e){
-            MessageBox.Show("앱을 열지 못했습니다. Microsoft Edge WebView2 Runtime과 설치 파일을 확인하세요.\n"+e.Message,Text);
+        }catch(Exception){
+            MessageBox.Show("Microsoft Edge WebView2 Runtime과 설치 파일을 확인하세요.",Text);
             Close();
         }
     }
     void Post(object data){
-        if(!IsDisposed&&panel.CoreWebView2!=null&&panel.CoreWebView2.Source==Home)
+        if(!IsDisposed&&!Disposing&&panel.CoreWebView2!=null&&panel.CoreWebView2.Source==Home)
             panel.CoreWebView2.PostWebMessageAsJson(json.Serialize(data));
-    }
-    void Notify(){Post(new {status,preview});}
-    void EndWeb(string error){
-        if(active!=null){Post(new {id=active,result=new {error}});active=null;}
-    }
-    void Remote(object sender,CoreWebView2WebMessageReceivedEventArgs e){
-        // Web content can only return results for a single outstanding web job.
-        if(active==null||!e.Source.StartsWith(WhatsApp,StringComparison.Ordinal))return;
-        try{
-            var packet=json.Deserialize<Result>(e.WebMessageAsJson);
-            if(packet.id!=active)return;
-            if(packet.progress!=null)Post(new {id=active,progress=packet.progress});
-            else if(packet.result!=null){Post(new {id=active,result=packet.result});active=null;}
-        }catch{EndWeb("unknown");}
     }
     async void HandleRequest(object sender,CoreWebView2WebMessageReceivedEventArgs e){
         if(e.Source!=Home||panel.CoreWebView2.Source!=Home)return;
         Request job=null;
         try{
             job=json.Deserialize<Request>(e.WebMessageAsJson);
-            if(job.action=="init"){Notify();Post(new {update=updates.Status,version=Build.Version});return;}
+            if(job.action=="init"){Post(new {preview,update=updates.Status,version=Build.Version});return;}
             if(job.action=="checkUpdate"){updates.Refresh();return;}
-            if(job.action=="view"){showWeb=job.visible;Arrange();return;}
-            if(job.action=="reload"){if(active==null)web.CoreWebView2.Navigate(WhatsApp);return;}
             Guid id;
             if(!Guid.TryParseExact(job.id,"D",out id))return;
-            if(job.action=="pickFiles"||job.action=="copyFiles"){
-                // Leave the WebView2 event handler before opening a modal file picker.
-                await Task.Yield();
-                if(IsDisposed||panel.CoreWebView2.Source!=Home)return;
-                object fileResult=job.action=="pickFiles"?files.Pick(this):files.Copy(job.keys);
-                Post(new {id=job.id,result=fileResult});return;
+            object data;
+            switch(job.action){
+                case "pickFiles":
+                    if(picking)throw new Exception("파일 선택창이 열려 있습니다.");
+                    picking=true;
+                    try{
+                        await Task.Yield();
+                        if(IsDisposed||panel.CoreWebView2.Source!=Home)return;
+                        data=files.Pick(this);
+                    }finally{picking=false;}
+                    break;
+                case "copyFiles":
+                    if(preview||picking)throw new Exception("지금은 복사할 수 없습니다.");
+                    data=files.Copy(job.keys);break;
+                case "copyText":
+                    if(preview||picking||String.IsNullOrWhiteSpace(job.text)||job.text.Length>16000||job.text.IndexOf('\0')>=0)
+                        throw new Exception("문구를 확인하세요.");
+                    Clipboard.SetText(job.text);
+                    data=new {copied=true};break;
+                default: throw new Exception("지원하지 않는 작업입니다.");
             }
-            if(job.action=="cancel"){
-                if(active==job.id)await web.CoreWebView2.ExecuteScriptAsync("window.__cfCancelled="+json.Serialize(job.id));
-                CancelKakao(job.id);return;
-            }
-            if(job.action=="whatsapp"){
-                if(!showWeb||active!=null||!web.CoreWebView2.Source.StartsWith(WhatsApp,StringComparison.Ordinal)||
-                    !functions.ContainsKey(job.op)||job.args==null){
-                    Post(new {id=job.id,result=new {error="wrong"}});return;
-                }
-                active=job.id;
-                string script="(()=>{if(location.origin!=='https://web.whatsapp.com')return false;const id="+json.Serialize(job.id)+
-                    ";const windowProgress=progress=>{window.chrome.webview.postMessage({id,progress});return window.__cfCancelled!==id};"+
-                    "Promise.resolve().then(()=>("+functions[job.op]+"\n)(..."+json.Serialize(job.args)+
-                    ")).then(result=>window.chrome.webview.postMessage({id,result}),()=>window.chrome.webview.postMessage({id,result:{error:'unknown'}}));return true})()";
-                if(await web.CoreWebView2.ExecuteScriptAsync(script)!="true"&&active==job.id)EndWeb("wrong");
-                return;
-            }
-            await Kakao(job);
+            Post(new {id=job.id,result=data});
         }catch(Exception ex){
-            if(job==null||IsDisposed)return;
-            if(job.id==active)EndWeb("uncertain");
-            else Post(new {id=job.id,error=ex.GetType()==typeof(Exception)?ex.Message:"작업을 중단했습니다. 연결을 다시 확인하세요."});
+            if(job!=null)Post(new {id=job.id,error=ex.GetType()==typeof(Exception)?ex.Message:"작업에 실패했습니다. 내용을 확인하세요."});
         }
     }
 }
-

@@ -1,93 +1,64 @@
-# CartãoFácil Desktop 2.3.0
+# CartãoFácil Desktop 2.4.0 Beta
 
-[**Windows 설치 파일 다운로드**](https://github.com/wparkbr/CartaoFacil-Desktop/releases/download/v2.3.0/CartaoFacil-Setup-2.3.0.exe) · [버전별 배포 파일과 SHA-256](https://github.com/wparkbr/CartaoFacil-Desktop/releases) · [Português](#português)
+[**Windows 베타 설치 파일**](https://github.com/wparkbr/CartaoFacil-Desktop/releases/download/v2.4.0-beta/CartaoFacil-Setup-2.4.0-beta.exe) · [베타 릴리스와 검증 파일](https://github.com/wparkbr/CartaoFacil-Desktop/releases/tag/v2.4.0-beta) · [Português](#português)
 
-WhatsApp과 PC 카카오톡에서 여러 사람에게 이름이 들어간 메시지를 준비하고, 전송 전에 한 화면에서 검토하는 Windows 앱입니다.
+소규모 테스트용 Windows 앱입니다. 이름과 호칭을 넣은 문구를 준비하고 받는 사람별로 검토할 수 있습니다. **메신저 로그인, 연락처 자동 수집, 대화방 제어와 자동 전송 기능은 없습니다.** 메시지는 WhatsApp 또는 카카오톡에서 직접 전송합니다.
 
-| 메신저 | 연락처 | 문구와 자료 |
-| --- | --- | --- |
-| WhatsApp | 앱에서 로그인 후 개인 연락처를 읽습니다. | 연락처별 KO·PT 설정에 따라 한국어 또는 포르투갈어 문구와 자료를 고릅니다. |
-| 카카오톡 | PC 친구 목록을 문자 인식으로 읽습니다. | 한국어 공통 문구와 자료를 사용합니다. |
+## 처음 사용하기
 
-## 앱 화면
+1. WebView2 Runtime과 .NET Framework 4.8이 있는 Windows 10/11 x64에서 설치 파일을 실행하세요. 현재 사용자에게만 설치합니다. 업데이트 검증용 서명이 있으며 Windows 게시자 인증서(Authenticode)는 없습니다.
+2. 시작 메뉴의 **CartaoFacil Desktop Beta (Preview)**에서 예시 이름으로 먼저 확인하세요. 앱의 복사 버튼과 완료 처리가 잠겨 있습니다. 일반 모드는 창을 닫은 뒤 **CartaoFacil Desktop Beta**를 실행하세요.
+3. 메신저를 선택하고 **이름 입력 · 붙여넣기**에서 한 줄에 한 사람씩 입력하세요. WhatsApp은 스프레드시트의 이름과 언어(KO 또는 PT) 두 열도 지원합니다. 언어를 생략하면 한글 이름은 KO, 그 외는 PT로 추정하므로 확인하세요. 카카오톡은 한국어만 사용합니다.
+4. 이름을 체크하고 **선택 명단 저장**을 누르세요. 저장한 명단은 선택이 해제된 상태로 열립니다. 이전 이름을 현재 계정에 연결하지 않습니다. 동명이인은 ‘민수 독서회’처럼 구분해 등록한 뒤 연필 버튼에서 문구에 넣을 이름만 ‘민수’로 바꾸세요.
 
-가상의 독서 모임을 예로 들어 앱의 미리보기 화면을 촬영했습니다. 실제 연락처와 대화는 포함하지 않았습니다.
+![WhatsApp 명단과 문구](docs/whatsapp.png)
 
-| 1. WhatsApp에서 선택 | 2. 한국어와 포르투갈어 작성 | 3. 이름과 문구 검토 |
-|:---:|:---:|:---:|
-| ![WhatsApp 개인 연락처 선택](docs/whatsapp.png) | ![한국어와 포르투갈어 문구 작성](docs/languages.png) | ![개인별 전체 검토](docs/review.png) |
+## 문구와 자료 확인
 
-카카오톡에서는 친구를 선택하면 오른쪽에 이름을 넣은 한국어 문구가 보입니다.
+**언어별 문구** 또는 **공통 문구 작성**에서 `{nome}`와 `{tratamento}`로 이름과 호칭을 넣습니다. 한국어·포르투갈어 문구는 각각 작성합니다. **링크와 PC 파일**에서 공통 자료와 언어별 자료를 구분하세요. HTTPS 링크는 한 줄에 하나씩 입력합니다.
 
-![카카오톡 친구 선택과 문구 미리보기](docs/kakao.png)
+| 한국어와 포르투갈어 | 전체 검토 |
+| --- | --- |
+| ![두 언어로 작성](docs/languages.png) | ![전체 검토](docs/review.png) |
 
-## 자동 업데이트
+**한 명씩 확인**에서 메신저의 프로필과 대화를 대조하고 수신 동의와 내용을 확인하세요. 문구를 고치면 확인이 초기화됩니다. 복사한 뒤 해당 채팅방에서 붙여넣고 전송 전에 받는 사람을 다시 확인하세요. 문구와 파일은 각각 복사하고 붙여넣습니다. 다음 복사 시 클립보드가 바뀝니다.
 
-**2.2 이하라면 2.3 이상을 한 번 설치하세요.** 이후 앱을 열 때와 실행 중 6시간마다 GitHub의 최신 정식 릴리스를 확인합니다. 업데이트 상태는 오른쪽 위 **⋯ → 업데이트 확인**에서 볼 수 있습니다.
+![개인별 확인](docs/personal.png)
 
-1. 새 버전의 서명과 설치 파일의 SHA-256을 검증합니다. 확인 요청에 명단이나 메시지를 포함하지 않습니다.
-2. 준비가 끝나면 창 제목에 알림이 표시됩니다. 작업을 마친 뒤 평소처럼 앱을 닫으세요. 임시 선택과 초안은 종료 전에 정리하고 필요한 명단은 저장하세요.
-3. 종료 후 새 버전을 설치합니다. 자동으로 창을 다시 열지 않습니다. 저장한 명단, 설정과 WhatsApp 로그인 폴더는 그대로 둡니다. 다운로드나 검증에 실패하면 설치를 건너뛰고 다음 확인 때 재시도합니다.
+실제로 직접 전송한 경우에만 **직접 보냈어요**로 완료를 기록하세요. 이 버튼은 앱 표시만 바꾸며 메신저의 실제 전송 여부는 확인할 수 없습니다.
 
-처음에는 시작 메뉴의 **CartaoFacil Desktop (Preview)**에서 전송 없이 확인해 보세요.
+![카카오톡 한국어 문구](docs/kakao.png)
 
-## 설치와 실행
+## 중복 방지와 개인정보
 
-1. `CartaoFacil-Setup-2.3.0.exe`를 더블클릭하고 설치 안내에서 **확인**을 누릅니다. 현재 사용자에게만 설치합니다. 업데이트 검증용 서명을 사용합니다. Windows 게시자 인증서(Authenticode)는 없어 첫 설치 시 경고가 표시될 수 있습니다.
-2. 바탕화면의 **CartaoFacil Desktop**은 일반 모드입니다. 시작 메뉴의 **CartaoFacil Desktop (Preview)**는 앱의 전송 요청을 차단합니다. 모드를 바꿀 때는 기존 창을 먼저 닫으세요. 오른쪽 WhatsApp 웹과 외부 카카오톡 자체의 입력창은 별개로 작동합니다.
-3. WhatsApp은 오른쪽에서 QR 코드를 확인하고 휴대폰의 **연결된 기기 → 기기 연결**을 사용하세요. 로그인 정보는 Chrome과 분리됩니다. **개인 연락처 전체 불러오기**가 끝날 때까지 오른쪽 화면을 그대로 두세요.
-4. 카카오톡은 로그인된 PC 카카오톡의 친구 탭을 펼쳐 두세요. **PC 카카오톡 친구 가져오기**에서 감지된 친구 수를 대조하고 **자동으로 읽기 → 가져오기**를 누릅니다. 친구 수를 읽지 못하면 직접 입력하세요. 한국어 Windows 문자 인식 기능이 필요합니다. 창 크기와 배율을 유지하세요.
-5. **검토 필요** 표시가 있으면 연필 버튼을 눌러 원본 이름을 확인하세요. 동명이인이나 읽지 못한 이름은 특히 주의하세요. **＋ 나와의 채팅**에서 본인 이름과 인사말에 쓸 이름을 확인하세요.
-6. 왼쪽 명단 위에서 마우스 휠을 굴리거나 스크롤 막대를 끌어 여러 사람을 체크하세요. 창이 낮으면 검색창과 명단이 함께 움직입니다. WhatsApp에서는 각 이름 옆 **KO** 또는 **PT** 연필 버튼에서 언어를 확인하거나 바꾸세요. 처음 표시되는 언어는 추정값입니다.
-7. **나만 보기**는 화면의 검색 필터입니다. 기존 선택은 유지됩니다. 본인만 시험하려면 먼저 **선택 해제**한 뒤 본인 한 명만 선택했는지 확인하세요.
+- **기록 · 수신 거부**에서 특정 이름을 제외하세요. 선택된 사람을 제외하면 대기열에서도 빠집니다. 다시 동의를 받은 경우에만 해제하세요.
+- 최근 24시간 동안 복사를 시도하거나 직접 완료한 이름에는 추가 확인이 필요합니다. 앱 종료 후에도 유지됩니다. 복사 실패나 중단도 중복 방지를 위해 기록될 수 있습니다. 앱이 보호 기록을 읽거나 쓰지 못하면 복사를 중단합니다.
+- 수신 거부와 중복 경고는 같은 메신저 내 이름을 공백과 대소문자 등을 정리해 비교합니다. 다른 별칭이나 다른 기기까지 식별하지 못하며 동명이인이 함께 차단될 수 있습니다. 이 앱은 대화 상대를 인증하거나 계정 제재 방지를 보장하지 않습니다.
+- 현재 목록, 선택, 개인 초안과 선택한 파일의 경로는 세션 종료 시 사라집니다. 명시적으로 저장한 명단과 기본 문구, 수신 거부 이름은 Windows 사용자별 WebView2 로컬 저장소에 남습니다. 최근 기록에는 메신저, 이름, 시각과 상태만 보관합니다. 24시간이 지난 기록은 다음 조회 때 정리됩니다.
+- 명단이나 문구를 개발자 서버로 보내지 않습니다. 선택한 PC 파일을 업로드하지 않습니다. 복사한 정보는 Windows 클립보드와 그 기록에 남을 수 있습니다. 공용 PC에서 사용을 피하고 테스트 피드백에는 개인정보를 포함하지 마세요.
+- **⋯ → 베타의 모든 저장 데이터 삭제**는 두 메신저의 베타 앱 저장 데이터와 수신 거부 내역까지 지웁니다. 필요한 경우 제거 전에 실행하세요. Windows 설정에서 Beta 앱을 제거해도 사용자 데이터가 남습니다.
 
-## 한국어와 포르투갈어로 보내기
+## 베타 업데이트
 
-1. WhatsApp에서 두 언어의 연락처를 함께 체크하고 **언어별 문구**를 선택하세요. 대기자에게 필요한 언어만 표시됩니다. 상단 **문구**에 저장한 인사말은 각 입력칸의 **기본 문구**로 불러옵니다.
-2. KO에는 `{nome}님, 안녕하세요!`, PT에는 `Olá, {nome}!`처럼 두 버전을 직접 작성하세요. 이름은 `{nome}`, 호칭은 `{tratamento}`로 넣습니다. 자동 번역하지 않습니다. 사진과 영상의 HTTPS 공유 링크는 두 버전 모두 또는 한쪽에만 넣을 수 있습니다.
-3. 미리보기에서 받는 사람을 바꿔 내용을 비교하고 **문구 적용**을 클릭하세요. 대기 중인 사람의 개인 초안을 새 문구로 교체합니다. 아직 전송되지 않습니다.
-4. **한 명씩 확인**으로 개인별 문구를 수정하고 한 번에 한 명씩 전송할 수 있습니다. **전체 검토**로 이름, 언어, 최종 문구를 한꺼번에 살펴볼 수도 있습니다.
-5. 일반 모드에서는 전체 검토 화면의 확인란을 체크하고 **순차 발송 시작**을 누르면 선택한 순서대로 전송을 요청합니다. 검토가 필요한 이름이나 이전 전송 결과가 불확실한 사람이 있으면 먼저 확인하거나 선택에서 제외하세요. 미리보기 모드에서는 시작 버튼이 표시되지 않습니다.
-
-## 링크와 PC 파일
-
-**링크와 PC 파일**을 열어 자료를 추가하세요. 두 언어를 함께 선택하면 **공통 · 모두에게**, **한국어만**, **포르투갈어만**으로 나뉩니다. 예를 들어 초대 영상은 공통에 넣고 안내문 PDF는 각 언어에 하나씩 넣습니다. 전체 검토에서 각 사람에게 적용된 자료를 확인하세요.
-
-- **링크**는 HTTPS 주소를 한 줄에 하나씩 입력합니다. 받는 사람이 열 수 있는 공유 권한인지 확인하세요. 링크는 문구 끝에 붙으며 순차 발송에 포함됩니다.
-- **PC 파일**은 별도 서버에 올리지 않습니다. 파일이 있으면 순차 발송이 차단됩니다. **한 명씩 확인**에서 파일을 복사하고 올바른 채팅방에서 Ctrl+V로 붙여넣으세요. 문구와 파일을 직접 전송한 뒤 **직접 보냈어요 · 다음**을 누릅니다. 파일 복사는 현재 클립보드 내용을 교체합니다.
-
-## 데이터와 주의사항
-
-- 양쪽 모두 공식 메시지 API가 아닌 화면 연동입니다. 앱 업데이트로 연결이 중단될 수 있습니다. 대화를 열면 읽음 상태가 달라질 수 있습니다. 실제 받는 사람과 문구를 비교하고 상대방이 동의한 메시지에만 사용하세요.
-- 순차 발송 중에는 메신저 화면을 그대로 두세요. **중지**를 눌러도 이미 요청한 전송은 취소되지 않습니다. 채팅 확인이 실패하거나 결과가 불확실하면 중지하며 자동 재시도하지 않습니다. 다시 시작하기 전에 실제 채팅방을 확인하세요.
-- 임시 목록과 개인 초안은 앱 종료 시 사라집니다. WhatsApp에서 저장한 명단과 기본 문구는 이 사용자 계정의 WebView2 로컬 저장소에 남습니다. 카카오톡은 다시 읽어야 합니다.
-- Windows 설정의 **설치된 앱 → CartãoFácil Desktop → 제거**로 제거합니다. 로그인과 설정은 `%LOCALAPPDATA%\CartaoFacilDesktop`에 남습니다. 공용 PC라면 먼저 WhatsApp에서 로그아웃하고 필요시 앱을 닫고 해당 데이터 폴더를 별도로 정리하세요.
-- WebView2 Runtime과 .NET Framework 4.8이 있는 Windows 10/11 x64가 대상입니다.
+기존 정식판과 설치 경로, 로그인과 명단 저장소, 바로가기, 업데이트 채널이 분리됩니다. 앱을 열 때와 실행 중 6시간마다 GitHub의 최근 릴리스 목록에서 `vX.Y.Z-beta` 사전 릴리스만 확인합니다. **⋯ → 업데이트 확인**도 사용할 수 있습니다. 더 높은 버전의 서명과 해시를 검증하고 앱 종료 후 설치합니다. 검증에 실패하면 기존 버전을 유지합니다.
 
 ## Português
 
-Baixe o [instalador para Windows x64](https://github.com/wparkbr/CartaoFacil-Desktop/releases/latest). A interface está em coreano. Na versão 2.2 ou anterior, instale a nova versão uma vez. A partir da 2.3, o app verifica novas versões ao abrir e a cada seis horas. Depois de conferir a assinatura e o arquivo, instala a atualização quando você fecha o app. O instalador ainda não tem certificado Authenticode.
+Aplicativo beta para Windows x64 com interface em coreano. Instale ao lado da versão estável. Experimente primeiro **CartaoFacil Desktop Beta (Preview)** com nomes fictícios. Não há login no mensageiro, leitura automática de contatos nem disparo de mensagens.
 
-Abra **CartaoFacil Desktop (Preview)** para testar sem enviar pelo aplicativo. Vincule o WhatsApp pelo QR e confira o idioma de cada contato. Escreva os textos em português e coreano usando `{nome}`. Não há tradução automática. O KakaoTalk usa apenas o texto em coreano.
+Cole um nome por linha. Para WhatsApp, a segunda coluna opcional aceita KO ou PT. O KakaoTalk usa apenas coreano. Confira o idioma, o perfil, a conversa e o consentimento antes de copiar. Envie manualmente no próprio mensageiro. O histórico de 24 horas e a lista de recusas usam o nome por aplicativo. Apelidos diferentes podem não coincidir. A versão beta recebe apenas atualizações beta.
 
-É possível incluir links HTTPS comuns ou por idioma. Arquivos locais exigem envio manual em cada conversa. Revise os destinatários e use apenas com o consentimento deles. Para trocar de modo, feche a janela e abra o atalho desejado.
+## 개발 및 검증
 
-## 개발 및 배포
-
-Windows x64, PowerShell 7.4 이상, Node.js 22 이상과 테스트용 Chrome을 사용합니다. 이 저장소만으로 빌드할 수 있습니다. 첫 빌드는 NuGet에서 지정한 WebView2 SDK를 받아 SHA-256을 검증합니다.
+Windows x64, PowerShell 7.4 이상, Node.js 22 이상과 테스트용 Chrome을 사용합니다. 첫 빌드 시 NuGet의 WebView2 SDK 파일 해시를 검증합니다.
 
 ```powershell
 npm ci --prefix tests --ignore-scripts
 .\build.ps1
-node --test tests/desktop.test.mjs tests/sequence.test.mjs tests/scroll.test.mjs
-node tests/screenshots.mjs
+node --test --test-concurrency=1 tests/desktop.test.mjs tests/scroll.test.mjs tests/screenshots.mjs
 .\tests\update.ps1
 ```
 
-설치 파일은 `out\Desktop-2.3.0\CartaoFacil-Setup-2.3.0.exe`에 생성됩니다. 테스트는 가상 명단과 모의 전송을 사용합니다. 화면 캡처 스크립트는 외부 연결을 차단하고 예시 데이터만 사용합니다. 업데이트 테스트는 `dist`에 해당 버전의 서명된 배포 파일이 있어야 합니다.
+UI 테스트와 화면 캡처는 가상 이름과 모의 클립보드를 사용합니다. 외부 요청과 예상하지 않은 네이티브 명령은 테스트 실패로 처리합니다. 업데이트 테스트는 `dist`에 해당 버전의 서명된 배포 파일이 필요합니다.
 
-### 배포 담당자
-
-`VERSION`을 올리고 빌드와 UI 테스트를 마친 뒤, 서명 키를 만든 Windows 사용자 계정에서 `.\package.ps1`을 실행하세요. `.\tests\update.ps1`로 확인한 뒤 설치 파일, SHA256SUMS, SHA256SUMS.sig를 함께 커밋하고 일치하는 버전 태그를 푸시합니다. GitHub Actions가 태그와 해시, 서명을 확인합니다. 배포 후 `.\tests\update.ps1 -Live`로 설치 없이 실제 릴리스를 검증할 수 있습니다.
-
-공개 키는 `update-public.pem`에 있습니다. 개인 키는 Windows CNG의 내보내기 금지 키로 이 PC의 서명 계정에만 있습니다. PC를 교체하기 전에 기존 키로 새 공개 키를 포함한 전환 버전을 배포하세요. 기존 키를 잃으면 기존 사용자는 새 설치 파일을 직접 설치해야 합니다.
+배포 담당자는 `VERSION`을 올린 뒤 빌드와 UI 테스트를 마치고 기존 서명 계정에서 `.\package.ps1`을 실행하세요. 서명용 개인 키는 Windows CNG에만 있습니다. 검증한 설치 파일과 SHA256SUMS, SHA256SUMS.sig를 함께 커밋한 뒤 `vX.Y.Z-beta` 태그를 게시합니다. 워크플로는 베타 사전 릴리스만 게시합니다. 배포 후 `.\tests\update.ps1 -Live`로 실행 없이 실제 배포본을 검증합니다.

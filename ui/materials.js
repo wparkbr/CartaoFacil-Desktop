@@ -8,7 +8,7 @@ function materialGroups(langs){
 function materialEditor(langs){
  return `<details id="materials">
   <summary>링크와 PC 파일 <span id="linkCount"></span></summary>
-  <small>링크는 한 줄에 하나씩 입력하세요. PC 파일은 한 명씩 채팅창에 직접 붙여넣습니다.</small>
+  <small>링크는 한 줄에 하나씩 입력하세요. 파일과 문구는 따로 복사합니다.</small>
   ${materialGroups(langs).map(([id,label])=>`<section>
    <div class="spread"><label for="links-${id}">${langs.length===1?'자료':label}</label><button class="light" id="pick-${id}">＋ PC 파일</button></div>
    <textarea rows="1" id="links-${id}" autocomplete="off" spellcheck="false" placeholder="https://…" maxlength="12000"></textarea>
@@ -56,7 +56,8 @@ function bindMaterials(langs,areas,selectLanguage,update){
     if(!pick.isConnected||!modal.open)return;
     for(const file of result.files){
      const overlap=groups.some(([other])=>(key==='both'||other==='both'||other===key)&&files[other].some(x=>x.key===file.key));
-     if(overlap)note.textContent='같은 대상에게 이미 추가한 파일은 제외했습니다.';
+     if(Object.values(files).flat().length>=20)note.textContent='최대 20개입니다.';
+     else if(overlap)note.textContent='같은 대상에게 이미 추가한 파일은 제외했습니다.';
      else files[key].push(file);
     }
     renderFiles();
@@ -101,28 +102,4 @@ function personFiles(p,pair=state.common){
 function attachmentNames(p,pair=state.common){
  const files=personFiles(p,pair);
  return files.length?'직접 첨부 · '+files.map(f=>f.name).join(' / '):'';
-}
-function setupFileCopy(p){
- const files=personFiles(p);
- if(!files.length)return;
- // This step is deliberately manual. A clipboard copy never proves delivery.
- const send=$('#sendOne'),done=$('#done');
- send.hidden=true;send.onclick=null;
- done.hidden=false;
- done.querySelector('span').textContent='직접 보냈어요 · 다음';
- const card=document.createElement('div');
- card.className='card stack';
- card.innerHTML=`<strong>${esc(attachmentNames(p))}</strong>
-  <small>먼저 파일을 복사하고 채팅창에서 Ctrl+V를 누르세요. 파일과 문구는 각각 직접 보내고 완료를 눌러 주세요.</small>
-  <button class="light" id="copyFiles">파일 ${files.length}개 복사</button><small role="status"></small>`;
- $('#out').closest('.card').after(card);
- const copy=card.querySelector('button'),note=card.querySelector('[role=status]');
- copy.onclick=async()=>{
-  copy.disabled=true;
-  try{
-   const result=await nativeCall({action:'copyFiles',keys:files.map(f=>f.key)});
-   note.textContent=result.count+'개 복사됨 · 채팅 상대를 확인하고 Ctrl+V로 붙여넣으세요.';
-  }catch(e){note.textContent=e.message}
-  finally{copy.disabled=false}
- };
 }

@@ -23,7 +23,7 @@ try {
  $check.ImportFromPem([IO.File]::ReadAllText($public))
  $version=(Get-Content VERSION -Raw).Trim()
  if($version -notmatch '^\d+\.\d+\.\d+$'){throw 'Version format'}
- $name="CartaoFacil-Setup-$version.exe"
+ $name="CartaoFacil-Setup-$version-beta.exe"
  $src=Get-Item -LiteralPath "out\Desktop-$version\$name"
  if($src.VersionInfo.FileVersion -ne "$version.0"){throw "Wrong installer version"}
  $sum=(Get-FileHash $src.FullName).Hash.ToLowerInvariant()

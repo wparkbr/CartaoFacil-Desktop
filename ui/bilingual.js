@@ -18,7 +18,7 @@ function draftFor(p){return state.drafts[p.id]??message(p)}
 function startReview(){
  const people=pending();
  if(state.common&&people.some(p=>!state.common[p.lang]?.trim()&&!personFiles(p).length))return batchEditor();
- compose(people[0],true);
+ compose(people[0]);
 }
 function batchEditor(){
  const people=pending();
@@ -51,7 +51,7 @@ function batchEditor(){
   $('#preview').textContent=[message(p,pair[p.lang]),attachmentNames(p,pair)].filter(Boolean).join('\n\n')||(wa?langName(p.lang)+' ':'')+'문구를 입력해 주세요.';
   const missing=langs.filter(k=>!pair[k].trim()&&!pair.files.both.length&&!pair.files[k].length);
   const manual=Object.values(pair.files).some(files=>files.length);
-  $('#requiredLang').textContent=!valid?'공유 링크 또는 파일을 확인하세요.':missing.length?(wa?missing.map(langName).join(' · ')+' 문구를 입력하세요.':''):manual?'PC 파일은 한 명씩 직접 첨부하세요. 순차 발송은 사용할 수 없습니다.':'적용만으로는 전송되지 않습니다.';
+  $('#requiredLang').textContent=!valid?'공유 링크 또는 파일을 확인하세요.':missing.length?(wa?missing.map(langName).join(' · ')+' 문구를 입력하세요.':''):manual?'PC 파일은 채팅방에 직접 첨부하세요.':'문구는 앱에서만 준비됩니다.';
   $('#applyCommon').disabled=!!missing.length||!valid;
   return pair;
  }

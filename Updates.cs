@@ -12,11 +12,11 @@ using System.Windows.Forms;
 // No URLs, paths or commands are accepted from the WebViews.
 internal sealed class Updates {
     const string Repo="wparkbr/CartaoFacil-Desktop";
-    const string Latest="https://api.github.com/repos/"+Repo+"/releases/latest";
+    const string Latest="https://api.github.com/repos/"+Repo+"/releases?per_page=25";
     const int Limit=32*1024*1024;
     static readonly string Local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    static readonly string Cache=Path.Combine(Local,"CartaoFacilDesktop","Updates");
-    static readonly string Installed=Path.Combine(Local,"Programs","CartaoFacilDesktop","CartaoFacil.exe");
+    static readonly string Cache=Path.Combine(Local,"CartaoFacilDesktopBeta","Updates");
+    static readonly string Installed=Path.Combine(Local,"Programs","CartaoFacilDesktopBeta","CartaoFacilBeta.exe");
     static readonly Version Current=new Version(Build.Version);
     readonly Action<string> notify;
     Package ready;
@@ -51,15 +51,23 @@ internal sealed class Updates {
     static bool Equal(byte[] a,byte[] b){return Convert.ToBase64String(a)==Convert.ToBase64String(b);}
 
     internal static Package Check(Version current,Func<string,int,byte[]> get){
-        var release=new JavaScriptSerializer().Deserialize<Release>(Encoding.UTF8.GetString(get(Latest,1024*1024)));
-        if(release==null||release.draft!=false||release.prerelease!=false)throw new InvalidDataException();
-        string tag=release.tag_name??"";
-        Version next;
-        if(!Regex.IsMatch(tag,@"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z")||
-           !Version.TryParse(tag.Substring(1),out next)||tag!="v"+next)throw new InvalidDataException();
+        var json=new JavaScriptSerializer{MaxJsonLength=2*1024*1024};
+        var releases=json.Deserialize<Release[]>(Encoding.UTF8.GetString(get(Latest,2*1024*1024)));
+        if(releases==null)throw new InvalidDataException();
+        Version next=null;
+        foreach(var release in releases){
+            if(release==null||release.draft!=false||release.prerelease!=true)continue;
+            string id=release.tag_name??"";
+            Version candidate;
+            if(!Regex.IsMatch(id,@"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}-beta\z")||
+               !Version.TryParse(id.Substring(1,id.Length-6),out candidate)||id!="v"+candidate+"-beta")continue;
+            if(next==null||candidate>next)next=candidate;
+        }
+        if(next==null)throw new InvalidDataException();
         if(next<=current)return null;
+        string tag="v"+next+"-beta";
         string prefix="https://github.com/"+Repo+"/releases/download/"+tag+"/";
-        string name="CartaoFacil-Setup-"+next+".exe";
+        string name="CartaoFacil-Setup-"+next+"-beta.exe";
         byte[] sums=get(prefix+"SHA256SUMS",256),signature=get(prefix+"SHA256SUMS.sig",512);
         using(var rsa=new RSACryptoServiceProvider()){
             rsa.PersistKeyInCsp=false;
@@ -116,7 +124,7 @@ internal sealed class Updates {
         Report("자동 업데이트 확인 중…");
         try{
             ready=await Task.Run(()=>Check(Current,Download));
-            Report(ready==null?"최신 버전입니다.":ready.Number+" 준비 완료 · 앱을 닫으면 설치됩니다.");
+            Report(ready==null?"최신 베타 버전입니다.":ready.Number+" 베타 준비 완료 · 앱을 닫으면 설치됩니다.");
         }catch{Report("업데이트를 확인하지 못했습니다. 다음 실행 때 다시 확인합니다.");}
         finally{busy=false;}
     }

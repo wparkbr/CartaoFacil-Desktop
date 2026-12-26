@@ -10,7 +10,7 @@ node_modules/
 .env*
 *.zip
 *.exe
-!dist/CartaoFacil-Setup-*.exe
+!dist/CartaoFacil-Setup-*-beta.exe
 *.user
 .vs/
 .local/

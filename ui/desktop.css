@@ -1,14 +1,18 @@
 :root{--pad:20px}
 header{padding-block:14px}
 header h1:after{content:attr(data-version);font:600 11px 'Segoe UI';display:inline-block;padding:2px 6px;margin-left:7px;border-radius:6px;background:var(--soft);color:var(--accent);vertical-align:middle}
-#network,#previewNote{display:flex;align-items:center;gap:8px;padding:7px var(--pad);background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
-#network:before{content:"";width:7px;height:7px;border-radius:50%;background:#cb862a;flex:none}
-#network.online:before{background:#0eaf70}
-#refreshWeb{margin-left:auto;font-size:12px;min-height:24px;white-space:nowrap}
-:root[data-messenger=ka] #network,body:not(.previewOnly) #previewNote{display:none}
-#previewNote{color:#68460c;background:#fff5d9;justify-content:center;font-weight:600}
-.previewOnly #sendOne,.previewOnly #done,.previewOnly #compose details,.previewOnly #recheck+small{display:none}
-.previewOnly #sendFooter .line:after{content:"전송 잠금  ·  미리보기 전용";font-size:13px;color:var(--muted);margin:auto}
+#previewNote{padding:8px 15px;background:var(--soft);color:var(--accent);font-weight:600;text-align:center;font-size:13px}
+.previewOnly #previewNote{color:#68460c;background:#fff5d9}
+#activity{font-size:13px}
+#gate,#personal{font-weight:600}
+#reviewRows .warn,.entry .review{color:#973811}
+#book .entry input:disabled{cursor:not-allowed}
+#sideInner #bubble{background:var(--selected)}
+:root[data-messenger=wa] #sidebar{background:#fbfefc}
+:root[data-messenger=wa] .caption{color:var(--accent)}
+:root[data-messenger=ka] #sideInner #bubble{background:#ffed73}
+#historyList{max-height:240px;overflow:auto}
+#historyList small{padding:6px 0;border-top:1px solid var(--line)}
 #sidebar{display:none}
 #bulk{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;margin-bottom:5px}
 #bulk #batch{margin:0}
@@ -55,9 +59,9 @@ main,#book>#list{scrollbar-width:auto;scrollbar-color:var(--mark) var(--bg)}
  #book>#list{overflow:visible;flex:none}
  .tools{gap:6px;padding-top:9px}
 }
-@media(max-height:680px){#previewNote{display:none}}
+
 @media(min-width:760px){
- body{display:grid;grid-template-columns:clamp(340px,38vw,490px) 1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
+ body{display:grid;grid-template-columns:clamp(374px,40vw,490px) 1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
  header,#previewNote{grid-column:1/-1}
  main{grid-column:1;grid-row:3;border-right:1px solid var(--line)}
  footer{grid-column:1;grid-row:4;border-right:1px solid var(--line)}

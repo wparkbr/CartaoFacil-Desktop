@@ -1,13 +1,13 @@
-name: Publish Windows installer
+name: Publish Windows beta
 on:
   push:
-    tags: ['v*.*.*']
+    tags: ['v*.*.*-beta']
   workflow_dispatch:
     inputs:
       tag:
         description: Existing release tag
         required: true
-        default: v2.3.0
+        default: v2.4.0-beta
         type: string
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Validate release tag
         shell: bash
-        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta$ ]]'
       - uses: actions/checkout@v6
         with:
           ref: refs/tags/${{ env.RELEASE_TAG }}
@@ -33,9 +33,9 @@ jobs:
           set -euo pipefail
           version="${RELEASE_TAG#v}"
           file="CartaoFacil-Setup-$version.exe"
-          test "$version" = "$(cat ../VERSION)"
+          test "$version" = "$(cat ../VERSION)-beta"
           sha256sum "$file" | cmp - SHA256SUMS
           openssl dgst -sha256 -verify ../update-public.pem -signature SHA256SUMS.sig SHA256SUMS
-          gh release create "$RELEASE_TAG" "$file" SHA256SUMS SHA256SUMS.sig --verify-tag --repo "$GITHUB_REPOSITORY" \
+          gh release create "$RELEASE_TAG" "$file" SHA256SUMS SHA256SUMS.sig --prerelease --latest=false --verify-tag --repo "$GITHUB_REPOSITORY" \
             --title "CartãoFácil Desktop $version" \
-            --notes "Windows 10/11 x64 · WebView2 · 2.2 이하에서는 한 번 설치하세요. 이후 새 버전은 서명을 검증하고 앱을 닫을 때 적용합니다. Atualização automática ao fechar a partir da versão 2.3. Instalador sem assinatura Authenticode."
+            --notes-file ../BETA.md

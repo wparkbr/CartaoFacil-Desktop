@@ -10,27 +10,15 @@
  <div class="line"><img width="32" height="32" src="icon48.png" alt=""><h1>CartãoFácil</h1></div>
  <div class="line"><button id="templates" class="light"><i data-icon="edit"></i>문구</button><button id="options" class="plain square" aria-label="목록 관리 및 도움말" title="목록 관리 및 도움말"><i data-icon="more"></i></button></div>
 </header>
-<div id="previewNote">미리보기 모드 · 앱에서 전송할 수 없습니다</div><div id="network"><span id="connection">WhatsApp 연결 중…</span><button class="text" id="refreshWeb">다시 열기</button></div><main>
+<div id="previewNote" role="status">미리보기 전용</div><main>
  <div id="book">
   <nav aria-label="메신저 선택">
    <button id="wa" aria-pressed="true"><i data-icon="wa"></i>WhatsApp</button>
    <button id="ka" aria-pressed="false"><i data-icon="chat"></i>KakaoTalk</button>
   </nav>
   <div class="tools">
-   <div class="line">
-    <button id="load" class="primary grow"></button>
-    <button id="add" class="square" title="직접 추가" aria-label="이름 직접 추가"><i data-icon="plus"></i></button>
-   </div>
+   <div class="line"><button class="primary grow" id="add"><i data-icon="plus"></i>이름 입력 · 붙여넣기</button><button class="light" id="activity">기록 · 수신 거부</button></div>
    <div id="help" class="hint"></div>
-   <div id="kaNative" hidden>
-    <div class="spread"><button id="profile" class="light">＋ 나와의 채팅</button><label class="line"><input type="checkbox" id="openAuto">채팅방 자동 열기</label></div>
-    <small id="kaLink" role="status"></small>
-   </div>
-   <div id="kakaoTools" hidden class="spread">
-    <button id="kaManual" class="text">이름 직접 입력</button>
-    <label class="line" id="kaReview" hidden><input type="checkbox" id="reviewOnly"><span></span></label>
-   </div>
-   <div id="connect" hidden><a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">WhatsApp Web 열기 ↗</a></div>
    <div id="rosters" class="line">
     <button class="light grow" id="loadRoster">저장한 명단</button>
     <button class="light grow" id="saveRoster">선택 명단 저장</button>
@@ -38,7 +26,7 @@
    <div id="searchBox" class="search" hidden><i data-icon="search"></i><input id="q" type="search" placeholder="이름 검색" aria-label="이름 검색"><select id="filter" aria-label="언어 필터"><option value="">전체 언어</option><option value="KO">한국어</option><option value="PT">포르투갈어</option></select></div>
    <div class="spread" id="selection" hidden>
     <label class="line"><input id="all" type="checkbox"><span id="allText">전체 선택</span></label>
-    <button class="text" id="onlyMe" hidden>나만 보기</button><button class="text" id="clear">선택 해제</button>
+    <button class="text" id="clear">선택 해제</button>
    </div>
   </div>
   <div id="list"></div>
@@ -48,10 +36,10 @@
 <aside id="sidebar"><div id="sideInner"></div></aside><footer>
  <div id="pickFooter">
   <div id="bulk" hidden><button id="batch" class="light">언어별 문구</button><button id="reviewBatch" class="light">전체 검토</button><small id="batchCounts"></small></div>
-  <div class="spread"><strong id="number"></strong><button class="primary" id="start">발송 시작 <i data-icon="right"></i></button></div>
+  <div class="spread"><strong id="number"></strong><button class="primary" id="start">한 명씩 확인 <i data-icon="right"></i></button></div>
  </div>
  <div id="sendFooter" hidden>
-  <div class="line"><button id="skip">건너뛰기</button><button id="sendOne" class="primary grow" hidden disabled>보내기</button><button id="done" class="primary grow"><i data-icon="check"></i><span>보냈어요 · 다음</span></button></div>
+  <div class="line"><button id="skip">건너뛰기</button><button id="done" class="primary grow"><i data-icon="check"></i><span>직접 전송 완료</span></button></div>
  </div>
 </footer>
 <dialog id="dialog" aria-labelledby="heading"></dialog>
