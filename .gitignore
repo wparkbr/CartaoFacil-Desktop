@@ -5,6 +5,7 @@ node_modules/
 *.pfx
 *.key
 *.pem
+!/update-public.pem
 *.env
 .env*
 *.zip

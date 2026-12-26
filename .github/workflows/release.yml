@@ -7,7 +7,7 @@ on:
       tag:
         description: Existing release tag
         required: true
-        default: v2.2.0
+        default: v2.3.0
         type: string
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
       - name: Validate release tag
         shell: bash
         run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
@@ -33,7 +33,9 @@ jobs:
           set -euo pipefail
           version="${RELEASE_TAG#v}"
           file="CartaoFacil-Setup-$version.exe"
+          test "$version" = "$(cat ../VERSION)"
           sha256sum "$file" | cmp - SHA256SUMS
-          gh release create "$RELEASE_TAG" "$file" SHA256SUMS --verify-tag --repo "$GITHUB_REPOSITORY" \
+          openssl dgst -sha256 -verify ../update-public.pem -signature SHA256SUMS.sig SHA256SUMS
+          gh release create "$RELEASE_TAG" "$file" SHA256SUMS SHA256SUMS.sig --verify-tag --repo "$GITHUB_REPOSITORY" \
             --title "CartãoFácil Desktop $version" \
-            --notes "Windows 10/11 x64 · WebView2 · 디지털 서명이 없는 설치 파일입니다. Atualização manual. Feche o app antes de instalar."
+            --notes "Windows 10/11 x64 · WebView2 · 2.2 이하에서는 한 번 설치하세요. 이후 새 버전은 서명을 검증하고 앱을 닫을 때 적용합니다. Atualização automática ao fechar a partir da versão 2.3. Instalador sem assinatura Authenticode."

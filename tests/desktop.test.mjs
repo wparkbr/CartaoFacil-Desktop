@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const {JSDOM}=createRequire(new URL('../tests/package.json',import.meta.url))('jsdom');
-const app=new URL('../out/Desktop-2.2.0/app/',import.meta.url);
+const app=new URL('../out/Desktop-'+readFileSync(new URL('../VERSION',import.meta.url),'utf8').trim()+'/app/',import.meta.url);
 const text=file=>readFileSync(new URL(file,app),'utf8');
 const pause=()=>new Promise(resolve=>setTimeout(resolve,10));
 async function until(fn){

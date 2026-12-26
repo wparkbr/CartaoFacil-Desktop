@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const {chromium}=createRequire(new URL('../tests/package.json',import.meta.url))('playwright-core');
-const ui=new URL('../out/Desktop-2.2.0/app/ui/',import.meta.url);
+const ui=new URL('../out/Desktop-'+readFileSync(new URL('../VERSION',import.meta.url),'utf8').trim()+'/app/ui/',import.meta.url);
 const home='https://desktop.cartaofacil.invalid/';
 
 test('Wheel through both contact lists and keep checked rows across rerenders',async t=>{

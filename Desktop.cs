@@ -9,7 +9,6 @@ using System.Windows.Forms;
 using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-[assembly:System.Reflection.AssemblyVersion("2.2.0.0")]
 [assembly:System.Reflection.AssemblyProduct("CartãoFácil Desktop")]
 
 sealed partial class Desktop : Form {
@@ -23,6 +22,7 @@ sealed partial class Desktop : Form {
     string status="loading", active;
     readonly Dictionary<string,string> functions=new Dictionary<string,string>();
     readonly Attachments files=new Attachments();
+    readonly Updates updates;
     #pragma warning disable 0649 // assigned by JavaScriptSerializer
     public class Request {
         public string id,action,op,name,strip,text,ticket;
@@ -43,12 +43,20 @@ sealed partial class Desktop : Form {
             Friends.SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Desktop(args.Contains("--preview")));
+            var main=new Desktop(args.Contains("--preview"));
+            Application.Run(main);
+            main.updates.OnExit();
+            mutex.ReleaseMutex();
         }
     }
     Desktop(bool test){
         preview=test;
-        Text="CartãoFácil Desktop  2.2.0"+(test?"    ·    미리보기 전용":"");
+        Text="CartãoFácil Desktop  "+Build.Version+(test?"    ·    미리보기 전용":"");
+        updates=new Updates(message=>{
+            if(IsDisposed||Disposing)return;
+            if(message.Contains("준비 완료"))Text+="    ·    "+message;
+            Post(new {update=message,version=Build.Version});
+        });
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(243,248,246);
         StartPosition=FormStartPosition.CenterScreen;
@@ -107,6 +115,12 @@ sealed partial class Desktop : Form {
             Arrange();
             local.Navigate(Home);
             web.CoreWebView2.Navigate(WhatsApp);
+            var updater=new System.Windows.Forms.Timer {Interval=6*60*60*1000};
+            updater.Tick+=delegate{updates.Refresh();};
+            FormClosed+=delegate{updater.Dispose();};
+            updater.Start();
+            Updates.Clean();
+            updates.Refresh();
             var timer=new System.Windows.Forms.Timer {Interval=1500};
             timer.Tick+=async (s,e)=>{
                 if(IsDisposed||!showWeb)return;
@@ -146,7 +160,8 @@ sealed partial class Desktop : Form {
         Request job=null;
         try{
             job=json.Deserialize<Request>(e.WebMessageAsJson);
-            if(job.action=="init"){Notify();return;}
+            if(job.action=="init"){Notify();Post(new {update=updates.Status,version=Build.Version});return;}
+            if(job.action=="checkUpdate"){updates.Refresh();return;}
             if(job.action=="view"){showWeb=job.visible;Arrange();return;}
             if(job.action=="reload"){if(active==null)web.CoreWebView2.Navigate(WhatsApp);return;}
             Guid id;

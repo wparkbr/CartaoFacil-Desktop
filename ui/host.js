@@ -13,11 +13,25 @@ export const local={
  async set(data){for(const [k,v] of Object.entries(data))localStorage.setItem(k,JSON.stringify(v))},
  async remove(key){localStorage.removeItem(key)}
 };
+let currentVersion='',updateStatus='';
+export function updateInfo(){
+ const el=document.querySelector('#updateStatus');
+ if(!el)return;
+ el.textContent=updateStatus;
+ document.querySelector('#updateVersion').textContent='Desktop '+currentVersion;
+ document.querySelector('#updateNow').disabled=/확인 중|준비 완료/.test(updateStatus);
+}
+export function checkUpdate(){post({action:'checkUpdate'})}
 let preview=true, status='loading';
 export const isPreview=()=>preview;
 export const supportsNative=()=>true;
 const statusText={loading:'WhatsApp 연결 중…',login:'휴대폰의 연결된 기기에서 QR 코드를 스캔하세요.',ready:'WhatsApp Web 연결됨',waiting:'오른쪽에서 로그인 상태를 확인하세요.',offline:'인터넷 연결을 확인하고 다시 열어 주세요.'};
 channel.addEventListener('message',({data})=>{
+ if(data.update){
+  currentVersion=data.version;updateStatus=data.update;
+  document.querySelector('header h1').dataset.version=currentVersion;
+  updateInfo();return;
+ }
  if(data.status){
   status=data.status;preview=data.preview;
   document.body.classList.toggle('previewOnly',preview);

@@ -3,7 +3,7 @@ const sendOne={name:"sendOne"};
 import {eligible,rosters,storeRoster,removeRoster,matchRoster} from './rosters.js';
 const visibleChats={name:"visibleChats"};
 import {parseKakao} from './kakao.js';
-import {nativeCall,supportsNative,prepareKakao,execute,watch,session,local,isPreview} from './host.js';
+import {updateInfo,checkUpdate,nativeCall,supportsNative,prepareKakao,execute,watch,session,local,isPreview} from './host.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -557,7 +557,10 @@ function manage(){
  <button id="paste">이름 목록 붙여넣기</button>
  <button id="reset">발송 확인 모두 초기화</button>
  <button class="danger" id="wipe">이 목록과 초안 삭제</button>
+ <div class="card stack"><div class="spread"><strong id="updateVersion"></strong><button id="updateNow" class="text">업데이트 확인</button></div><small role="status" id="updateStatus"></small></div>
  <details><summary>사용 방법과 주의사항</summary><p class="hint">WhatsApp Web 또는 PC 카카오톡의 친구 탭을 열어 두세요. 채팅 제목만으로 개인과 단체, 같은 이름을 모두 구별할 수 없습니다. 전송 전에 대화 상대를 확인하세요. 대화를 열면 읽음 상태가 바뀔 수 있습니다. 계정을 전환하기 전에는 목록을 삭제하세요. 보내기를 누를 때마다 현재 한 사람에게만 전송을 요청합니다.</p></details>`);
+ updateInfo();
+ $('#updateNow').onclick=checkUpdate;
  if($('#previous'))$('#previous').onclick=()=>{const {previousList,...now}=state;state={...previousList,previousList:now};modal.close();warning='';resetFilter();save();back()};
  $('#paste').onclick=()=>{back();addNames()};
  $('#reset').onclick=()=>confirmChange('발송 확인 초기화','이 목록 전체를 다시 발송 대기 상태로 바꿀까요?','초기화',()=>{

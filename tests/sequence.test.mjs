@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const {JSDOM}=createRequire(new URL('../tests/package.json',import.meta.url))('jsdom');
-const ui=new URL('../out/Desktop-2.2.0/app/ui/',import.meta.url);
+const ui=new URL('../out/Desktop-'+readFileSync(new URL('../VERSION',import.meta.url),'utf8').trim()+'/app/ui/',import.meta.url);
 const dom=new JSDOM(readFileSync(new URL('panel.html',ui),'utf8'),{
  url:'https://desktop.cartaofacil.invalid/panel.html',pretendToBeVisual:true
 });

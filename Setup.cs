@@ -7,7 +7,7 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
-[assembly:AssemblyVersion("2.2.0.0")]
+
 [assembly:AssemblyProduct("CartãoFácil Desktop Setup")]
 
 static class Setup {
@@ -24,15 +24,15 @@ static class Setup {
         dynamic link=shell.CreateShortcut(file);
         link.TargetPath=exe;link.IconLocation=exe+",0";link.WorkingDirectory=root;
         link.Arguments=preview?"--preview":"";
-        link.Description="CartãoFácil Desktop 2.2.0";link.Save();
+        link.Description=Name+" "+Build.Version;link.Save();
         if(!File.Exists(file))throw new IOException("바로가기를 만들지 못했습니다.");
     }
     static readonly string previewLink=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"CartaoFacil Desktop (Preview).lnk");
     static bool Ask(string msg){
         return MessageBox.Show(msg,Name,MessageBoxButtons.OKCancel,MessageBoxIcon.Information)==DialogResult.OK;
     }
-    static void Install(bool test){
-        if(!test&&!Ask("CartãoFácil Desktop 2.2.0을 설치할까요?\n\n현재 사용자에게만 설치하고 바탕화면과 시작 메뉴에 바로가기를 만듭니다.\n시작 메뉴의 Preview에서는 앱의 메시지 전송이 차단됩니다.\n\n"+root))return;
+    static void Install(bool test,bool automatic){
+        if(!automatic&&!test&&!Ask(Name+" "+Build.Version+"을 설치할까요?\n\n현재 사용자에게만 설치하고 바탕화면과 시작 메뉴에 바로가기를 만듭니다.\n새 버전은 GitHub에서 자동 확인하고 앱을 닫을 때 설치합니다.\n\n"+root))return;
         if(Directory.Exists(root)&&Directory.EnumerateFileSystemEntries(root).Any()&&!File.Exists(remove))
             throw new Exception("설치 위치에 다른 파일이 있습니다. "+root);
         string stage=root+"-"+Guid.NewGuid().ToString("N");
@@ -46,19 +46,21 @@ static class Setup {
             Shortcut(previewLink,true);
             using(var key=Registry.CurrentUser.CreateSubKey(Key)){
                 key.SetValue("DisplayName",Name);
-                key.SetValue("DisplayVersion","2.2.0");
                 key.SetValue("DisplayIcon",exe);
                 key.SetValue("InstallLocation",root);
                 key.SetValue("UninstallString","\""+remove+"\" /remove");
                 key.SetValue("NoModify",1);key.SetValue("NoRepair",1);
+                key.SetValue("DisplayVersion",Build.Version);
             }
         }catch{
             if(Directory.Exists(root))Directory.Move(root,stage);
             if(Directory.Exists(old))Directory.Move(old,root);
             throw;
         }
-        if(Directory.Exists(old))ClearPackage(old);
-        Process.Start(exe,test?"--preview":"");
+        if(Directory.Exists(old)){
+            try{ClearPackage(old);}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+        if(!automatic)Process.Start(exe,test?"--preview":"");
     }
     static ZipArchive Payload(){
         return new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("install.zip"));
@@ -87,10 +89,31 @@ static class Setup {
     }
     [STAThread] static int Main(string[] args){
         Application.EnableVisualStyles();
+        bool automatic=args.Length>0&&args[0]=="/update";
         try{
+            if(automatic){
+                int pid;
+                if(args.Length!=2||!int.TryParse(args[1],out pid)||pid<=0)return 4;
+                try{using(var parent=Process.GetProcessById(pid)){
+                    if(!parent.WaitForExit(30000))return 4;
+                }}catch(ArgumentException){}
+            }
             using(var mutex=new Mutex(false,@"Local\CartaoFacil.Desktop.Setup")){
                 try{if(!mutex.WaitOne(4000))return 2;}catch(AbandonedMutexException){}
                 try{
+                    if(automatic){
+                        using(var app=new Mutex(false,@"Local\CartaoFacil.Desktop.v2")){
+                            try{if(!app.WaitOne(0))return 5;}catch(AbandonedMutexException){}
+                            try{
+                                Version current;
+                                if(!File.Exists(exe)||!File.Exists(remove)||
+                                   !Version.TryParse(FileVersionInfo.GetVersionInfo(exe).FileVersion,out current)||
+                                   current>=new Version(Build.Version+".0"))return 6;
+                                Install(false,true);
+                                return 0;
+                            }finally{app.ReleaseMutex();}
+                        }
+                    }
                     if(Process.GetProcessesByName("CartaoFacil").Any())throw new Exception("CartãoFácil Desktop을 닫은 뒤 다시 시도하세요.");
                     if(args.Contains("/finish")){
                         if(!File.Exists(remove)||!File.ReadAllBytes(remove).SequenceEqual(File.ReadAllBytes(Application.ExecutablePath)))return 3;
@@ -99,10 +122,10 @@ static class Setup {
                         ClearPackage(root);
                         Registry.CurrentUser.DeleteSubKey(Key,false);
                     }else if(args.Contains("/remove")||Application.ExecutablePath.Equals(remove,StringComparison.OrdinalIgnoreCase))Uninstall();
-                    else Install(args.Contains("/install-preview"));
+                    else Install(args.Contains("/install-preview"),false);
                 }finally{mutex.ReleaseMutex();}
             }
             return 0;
-        }catch(Exception e){MessageBox.Show(e.Message,Name);return 1;}
+        }catch(Exception e){if(!automatic)MessageBox.Show(e.Message,Name);return 1;}
     }
 }
