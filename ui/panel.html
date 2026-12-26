@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="desktop.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CartãoFácil</title>
+</head>
+<body class="previewOnly">
+<header>
+ <div class="line"><img width="32" height="32" src="icon48.png" alt=""><h1>CartãoFácil</h1></div>
+ <div class="line"><button id="templates" class="light"><i data-icon="edit"></i>문구</button><button id="options" class="plain square" aria-label="목록 관리 및 도움말" title="목록 관리 및 도움말"><i data-icon="more"></i></button></div>
+</header>
+<div id="previewNote">미리보기 모드 · 앱에서 전송할 수 없습니다</div><div id="network"><span id="connection">WhatsApp 연결 중…</span><button class="text" id="refreshWeb">다시 열기</button></div><main>
+ <div id="book">
+  <nav aria-label="메신저 선택">
+   <button id="wa" aria-pressed="true"><i data-icon="wa"></i>WhatsApp</button>
+   <button id="ka" aria-pressed="false"><i data-icon="chat"></i>KakaoTalk</button>
+  </nav>
+  <div class="tools">
+   <div class="line">
+    <button id="load" class="primary grow"></button>
+    <button id="add" class="square" title="직접 추가" aria-label="이름 직접 추가"><i data-icon="plus"></i></button>
+   </div>
+   <div id="help" class="hint"></div>
+   <div id="kaNative" hidden>
+    <div class="spread"><button id="profile" class="light">＋ 나와의 채팅</button><label class="line"><input type="checkbox" id="openAuto">채팅방 자동 열기</label></div>
+    <small id="kaLink" role="status"></small>
+   </div>
+   <div id="kakaoTools" hidden class="spread">
+    <button id="kaManual" class="text">이름 직접 입력</button>
+    <label class="line" id="kaReview" hidden><input type="checkbox" id="reviewOnly"><span></span></label>
+   </div>
+   <div id="connect" hidden><a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">WhatsApp Web 열기 ↗</a></div>
+   <div id="rosters" class="line">
+    <button class="light grow" id="loadRoster">저장한 명단</button>
+    <button class="light grow" id="saveRoster">선택 명단 저장</button>
+   </div>
+   <div id="searchBox" class="search" hidden><i data-icon="search"></i><input id="q" type="search" placeholder="이름 검색" aria-label="이름 검색"><select id="filter" aria-label="언어 필터"><option value="">전체 언어</option><option value="KO">한국어</option><option value="PT">포르투갈어</option></select></div>
+   <div class="spread" id="selection" hidden>
+    <label class="line"><input id="all" type="checkbox"><span id="allText">전체 선택</span></label>
+    <button class="text" id="onlyMe" hidden>나만 보기</button><button class="text" id="clear">선택 해제</button>
+   </div>
+  </div>
+  <div id="list"></div>
+ </div>
+ <section id="compose" hidden></section>
+</main>
+<aside id="sidebar"><div id="sideInner"></div></aside><footer>
+ <div id="pickFooter">
+  <div id="bulk" hidden><button id="batch" class="light">언어별 문구</button><button id="reviewBatch" class="light">전체 검토</button><small id="batchCounts"></small></div>
+  <div class="spread"><strong id="number"></strong><button class="primary" id="start">발송 시작 <i data-icon="right"></i></button></div>
+ </div>
+ <div id="sendFooter" hidden>
+  <div class="line"><button id="skip">건너뛰기</button><button id="sendOne" class="primary grow" hidden disabled>보내기</button><button id="done" class="primary grow"><i data-icon="check"></i><span>보냈어요 · 다음</span></button></div>
+ </div>
+</footer>
+<dialog id="dialog" aria-labelledby="heading"></dialog>
+<div role="status" id="toast" hidden></div>
+<template id="art">
+<svg class="stamp" aria-hidden="true" viewBox="0 0 320 182" fill="none">
+<defs><linearGradient id="paper" x2="0.2" y2="1"><stop stop-color="#eda17a"/><stop offset="1" stop-color="#c75c38"/></linearGradient></defs>
+<ellipse cx="157" cy="159" rx="109" ry="10" fill="#f6eee5"/>
+<path d="M41 102Q51 41 127 35C190 28 203 5 249 47S267 143 223 153H91Q34 153 41 102" fill="#fcf5eb"/>
+<path d="M23 77C-1 26 89 33 68 62C52 79 35 38 99 23M208 53C244 11 270 94 301 39" stroke="#ba8e69" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>
+<g transform="translate(268 15) rotate(-10)"><path d="M0 11L45 0 20 31 15 17Z" fill="#ed9062"/><path d="M15 17L45 0 18 22 14 31Z" fill="#a9492d"/><path d="M14 31L18 22 22 26Z" fill="#72321b"/></g>
+<g fill="#86a18c"><path d="M104 154Q66 124 62 93 87 100 104 154"/><path d="M104 154Q43 153 37 125 68 125 104 154"/><path d="M219 155Q262 129 264 92 232 104 219 155"/><path d="M223 154Q274 120 292 130 282 151 223 154"/></g>
+<path d="M99 152Q57 140 35 101M224 153Q252 134 278 80" stroke="#52755c" stroke-width="2"/>
+<g transform="rotate(-6 159 110)">
+<path d="M86 79L151 28Q159 21 168 28L235 79V147Q235 155 227 155H94Q86 155 86 147Z" fill="#b55131"/>
+<rect x="103" y="46" width="115" height="95" rx="7" fill="#fffdf7" stroke="#edcfb5" stroke-width="2"/>
+<path d="M160 83C153 78 143 72 147 64Q153 57 160 65Q168 57 173 64C178 72 166 79 160 83Z" fill="#c95537"/>
+<path d="M126 94H195M137 102H185" stroke="#e7ceba" stroke-width="3" stroke-linecap="round"/>
+<path d="M86 79L161 124 235 79V147Q235 155 227 155H94Q86 155 86 147Z" fill="url(#paper)"/>
+<path d="M88 152L151 110Q160 104 169 110L233 152Q230 156 224 156H95Q90 156 88 152" fill="#ef986b"/>
+<path d="M89 152L152 111Q160 105 168 111L232 152" stroke="#f9bc91" stroke-width="1.5"/>
+</g>
+<path d="M79 15v14M72 22h14M252 65v12M246 71h12M28 106v10M23 111h10" stroke="#d69b46" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</template>
+<script type="module" src="panel.js"></script>
+</body>
+</html>
